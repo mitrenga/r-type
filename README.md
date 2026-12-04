@@ -64,7 +64,7 @@ button — the sides can be swapped in SETTINGS.
 - clone library repository https://github.com/mitrenga/svision **next to it** —
   `~/app/svision` is a relative symlink to `../../svision`
 - check symlink ~/app/svision
-- configure nginx (an example is in the Booty repository, `config/nginx.conf`)
+- configure nginx (example: ~/config/nginx.conf)
 - create path ~/js with permissions 0777
 - create database (script: ~/config/createDB.sql) — without it the game runs, only the hall of fame and the statistics say they are not available
 - create configuration file ~/config/config.php (example: ~/config/config.php.sample)
