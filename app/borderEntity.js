@@ -87,7 +87,7 @@ export class BorderEntity extends AbstractEntity {
     // playfield is **pixel for pixel the machine's** (`tools/matchscreen.mjs`);
     // text over it would make the comparison with the original impossible.
     if (typeof this.app.devModeName === 'string') {
-      this.fpsEntity = new TextEntity(this, this.app.fonts.fonts5x5, 0, 0, 80, 7,
+      this.fpsEntity = new TextEntity(this, this.app.fonts.fonts5x5, 0, 0, 110, 7,
                                       '', C64Color.color(7), false, {margin: 1});
       this.addEntity(this.fpsEntity);
     }
@@ -195,7 +195,7 @@ export class BorderEntity extends AbstractEntity {
    * **draws**, and how many `frame` messages a second come from the worker.
    * ★ Without it there is no telling whether the picture keeps step with
    * the world or is redrawn for nothing (R-037).
-   * @param {string} text - For instance `60/50 FPS`.
+   * @param {string} text - For instance `60/50/50/10 FPS`.
    */
   setFps(text) {
     // `setText` notices by itself that nothing changed and keeps the cache

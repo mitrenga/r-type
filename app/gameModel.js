@@ -40,7 +40,7 @@ const { PauseGameEntity } = await import('./pauseGameEntity.js?ver='+window.srcV
  *
  * ★ **R-037**: the picture is drawn on the worker's `frame` message; the
  * model's loop draws only when no frame came (pause, modal, a stalled
- * worker). ★ **R-045**: the dev counter is `drawn/messages/ticks FPS`.
+ * worker). ★ **R-045**: the dev counter is `loops/ticks/message draws/loop draws FPS`.
  *
  * The keyboard, a gamepad and the touchscreen make **one joystick byte**
  * (`$DC00`, port 2, active low) and the space bar, which go to the worker;
@@ -59,7 +59,7 @@ export class GameModel extends AbstractModel {
     /** R-037: raised by the loop, dropped by the frame handler */
     this.needDraw = true;
     /** R-045: drawn / messages / ticks */
-    this.fps = {frames: 0, workerFrames: 0, ticks: 0, since: false, lastFrame: false};
+    this.fps = {loops: 0, ticks: 0, messageDraws: 0, loopDraws: 0, since: false, lastFrame: false};
     /** ★ the seed of the world's random source, fresh for every game */
     this.seed = app.newGameSeed();
     /** the keys, buttons and touches that are down */
@@ -185,9 +185,9 @@ export class GameModel extends AbstractModel {
       // R-037: drawn on the message — and heard on it (M6)
       this.showFrame(data);
       this.hearFrame(data);
-      this.fps.workerFrames++;
       if (this.fps.lastFrame !== false) { this.fps.ticks += data.frame-this.fps.lastFrame; }
       this.fps.lastFrame = data.frame;
+      this.fps.messageDraws++;
       this.drawModel();
       this.needDraw = false;
       if (data.score !== undefined) { this.last = {score: data.score, level: data.level, frame: data.frame, state: data.state}; }
@@ -214,21 +214,20 @@ export class GameModel extends AbstractModel {
   } // hearFrame
 
   /**
-   * R-045: `drawn/messages/ticks FPS` in the border of a developer build.
+   * R-045: `loops/ticks/message draws/loop draws FPS` in the border of a developer build.
    * @param {number} timestamp - What the animation loop was given.
    */
   updateFps(timestamp) {
     if (!this.borderEntity || !this.borderEntity.fpsEntity) { return; }
-    this.fps.frames++;
+    this.fps.loops++;
     if (this.fps.since === false) { this.fps.since = timestamp; return; }
     var elapsed = timestamp-this.fps.since;
     if (elapsed < 1000) { return; }
-    this.borderEntity.setFps(Math.round(this.fps.frames*1000/elapsed)+'/'
-                             +Math.round(this.fps.workerFrames*1000/elapsed)+'/'
-                             +Math.round(this.fps.ticks*1000/elapsed)+' FPS');
-    this.fps.frames = 0;
-    this.fps.workerFrames = 0;
+    this.borderEntity.setFps(Math.round(this.fps.loops*1000/elapsed)+'/'+Math.round(this.fps.ticks*1000/elapsed)+'/'+Math.round(this.fps.messageDraws*1000/elapsed)+'/'+Math.round(this.fps.loopDraws*1000/elapsed)+' FPS');
+    this.fps.loops = 0;
     this.fps.ticks = 0;
+    this.fps.messageDraws = 0;
+    this.fps.loopDraws = 0;
     this.fps.since = timestamp;
   } // updateFps
 
@@ -243,6 +242,7 @@ export class GameModel extends AbstractModel {
     }
     this.updateFps(timestamp);
     if (this.needDraw) {
+      this.fps.loopDraws++;
       this.drawModel();
     }
     this.needDraw = true;
